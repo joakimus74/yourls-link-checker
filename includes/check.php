@@ -29,14 +29,10 @@ function lc_check_url(string $url, bool $allowLoopback = false): array
             return ['class' => 'retry', 'code' => 0, 'final_url' => $current, 'permanent' => $permanent, 'error' => 'rate'];
         }
         $response = lc_request('HEAD', $current, $guard['ips'][0] ?? '', $allowLoopback);
-        lc_host_mark($host);
         if (lc_head_rejected($response)) {
-            if (!lc_host_ready($host)) {
-                return ['class' => 'retry', 'code' => 0, 'final_url' => $current, 'permanent' => $permanent, 'error' => 'rate'];
-            }
             $response = lc_request('GET', $current, $guard['ips'][0] ?? '', $allowLoopback);
-            lc_host_mark($host);
         }
+        lc_host_mark($host);
         if (($response['error'] ?? '') !== '') {
             $class = lc_classify(['error' => (string) $response['error']]);
 

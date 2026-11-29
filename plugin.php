@@ -41,5 +41,5 @@ yourls_add_filter('table_head_cells', 'lc_filter_head');
 yourls_add_action('plugins_loaded', 'lc_dispatch');
 yourls_add_action('plugins_loaded', 'lc_register_admin_page');
 yourls_add_action('html_head', 'lc_on_admin_head');
-yourls_add_action('pre_redirect', 'lc_on_pre_redirect', 5, 2);
+yourls_add_action('pre_redirect', 'lc_on_pre_redirect', 5);
 yourls_add_action('redirect_keyword_not_found', 'lc_on_unknown');

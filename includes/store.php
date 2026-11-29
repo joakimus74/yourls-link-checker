@@ -41,6 +41,7 @@ function lc_data(): array
     $stored['settings'] = lc_settings_from(is_array($stored['settings'] ?? null) ? $stored['settings'] : []);
     $stored['checks'] = is_array($stored['checks'] ?? null) ? $stored['checks'] : [];
     $stored['hosts'] = is_array($stored['hosts'] ?? null) ? $stored['hosts'] : [];
+    $stored['cron_attempts'] = is_array($stored['cron_attempts'] ?? null) ? $stored['cron_attempts'] : [];
 
     return $stored;
 }
@@ -240,8 +241,8 @@ function lc_all_links(): array
     if (!function_exists('yourls_get_db') || !defined('YOURLS_DB_TABLE_URL')) {
         return [];
     }
-    $table = YOURLS_DB_TABLE_URL;
-    $fetched = yourls_get_db()->fetchObjects("SELECT keyword, url, title, clicks FROM `$table` ORDER BY keyword ASC");
+    $table = str_replace('`', '', (string) YOURLS_DB_TABLE_URL);
+    $fetched = yourls_get_db()->fetchObjects('SELECT keyword, url, title, clicks FROM `' . $table . '` ORDER BY keyword ASC');
     $rows = [];
     foreach ($fetched ?: [] as $row) {
         $rows[] = [
@@ -264,6 +265,34 @@ function lc_host_ready(string $host): bool
     $last = (int) (lc_data()['hosts'][$host] ?? 0);
 
     return lc_now() - $last >= $gap;
+}
+
+function lc_cron_allowed(): bool
+{
+    $data = lc_data();
+    $key = hash('sha256', lc_clean((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 80));
+    $row = is_array($data['cron_attempts'][$key] ?? null) ? $data['cron_attempts'][$key] : ['count' => 0, 'start' => lc_now()];
+    if (lc_now() - (int) ($row['start'] ?? 0) > 600) {
+        return true;
+    }
+
+    return (int) ($row['count'] ?? 0) < 8;
+}
+
+function lc_cron_fail(): void
+{
+    $data = lc_data();
+    if (!isset($data['cron_attempts']) || !is_array($data['cron_attempts'])) {
+        $data['cron_attempts'] = [];
+    }
+    $key = hash('sha256', lc_clean((string) ($_SERVER['REMOTE_ADDR'] ?? ''), 80));
+    $row = is_array($data['cron_attempts'][$key] ?? null) ? $data['cron_attempts'][$key] : ['count' => 0, 'start' => lc_now()];
+    if (lc_now() - (int) ($row['start'] ?? 0) > 600) {
+        $row = ['count' => 0, 'start' => lc_now()];
+    }
+    $row['count'] = (int) $row['count'] + 1;
+    $data['cron_attempts'][$key] = $row;
+    lc_save($data);
 }
 
 function lc_host_mark(string $host): void

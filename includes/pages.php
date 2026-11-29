@@ -182,7 +182,7 @@ function lc_css(): string
     $focus = (string) ($c['focus'] ?? $accent);
 
     return '.lc{color:' . $text . ';background:' . $bg . ';font:1.125rem/1.5 Georgia,serif;max-width:76rem}'
-        . '.lc h1,.lc h2{color:' . $text . ';line-height:1.3}'
+        . '.lc h1,.lc h2{color:' . $text . ';line-height:1.3}.lc p,.lc td,.lc th{overflow-wrap:anywhere}'
         . '.lc a:any-link{color:' . $accent . '}'
         . '.lc button,.lc input,.lc select{font:inherit;color:' . $text . ';background:' . $bg . '}'
         . '.lc input[type="text"],.lc input[type="url"],.lc input[type="email"],.lc input[type="number"],.lc input[type="password"],.lc select{display:block;width:min(100%,28rem);min-height:44px;border:2px solid ' . $border . ';border-radius:4px;padding:.4rem .6rem;margin:.25rem 0 .75rem}'

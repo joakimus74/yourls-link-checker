@@ -17,7 +17,15 @@ function lc_dispatch(): void
     if (str_starts_with($header, 'Bearer ')) {
         $token = substr($header, 7);
     }
+    if (!lc_cron_allowed()) {
+        http_response_code(429);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['ok' => false]);
+        exit;
+    }
     if (!lc_token_ok($token)) {
+        lc_cron_fail();
         http_response_code(lc_settings()['token_hash'] === '' && !defined('YOURLS_LINK_CHECK_TOKEN') && !getenv('YOURLS_LINK_CHECK_TOKEN') ? 404 : 403);
         header('Content-Type: application/json; charset=utf-8');
         echo json_encode(['ok' => false]);
@@ -36,15 +44,22 @@ function lc_dispatch(): void
     exit;
 }
 
-function lc_on_admin_head(string $context = ''): void
+function lc_on_admin_head(mixed $context = ''): void
 {
-    if (in_array($context, ['index', 'tools', 'plugins'], true)) {
+    if (is_array($context)) {
+        $context = (string) ($context[0] ?? '');
+    }
+    if (in_array((string) $context, ['index', 'tools', 'plugins'], true)) {
         lc_maybe_pseudo_cron();
     }
 }
 
 function lc_on_pre_redirect(mixed $location, mixed $code = 301): void
 {
+    if (is_array($location)) {
+        $code = $location[1] ?? $code;
+        $location = $location[0] ?? '';
+    }
     if (!lc_settings()['visitor_broken'] || !is_string($location)) {
         return;
     }
@@ -65,6 +80,9 @@ function lc_on_pre_redirect(mixed $location, mixed $code = 301): void
 
 function lc_on_unknown(mixed $keyword): void
 {
+    if (is_array($keyword)) {
+        $keyword = $keyword[0] ?? '';
+    }
     $mode = (string) lc_settings()['unknown'];
     if ($mode === 'default') {
         return;
@@ -101,7 +119,8 @@ function lc_send_page(string $html): void
         header('Cache-Control: no-store');
         header('X-Content-Type-Options: nosniff');
         header('Referrer-Policy: no-referrer');
-        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
+        header('X-Frame-Options: DENY');
+        header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
     }
     echo $html;
     exit;
