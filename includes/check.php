@@ -25,7 +25,8 @@ function lc_check_url(string $url, bool $allowLoopback = false): array
             return ['class' => $class, 'code' => 0, 'final_url' => $current, 'permanent' => false, 'error' => $class === 'dns' ? 'dns' : 'refused'];
         }
         $host = strtolower((string) parse_url($current, PHP_URL_HOST));
-        if (!lc_host_ready($host)) {
+        // The gap is between links. Redirect hops of this same check must not wait or the next cron repeats this link forever.
+        if ($hop === 0 && !lc_host_ready($host)) {
             return ['class' => 'retry', 'code' => 0, 'final_url' => $current, 'permanent' => $permanent, 'error' => 'rate'];
         }
         $response = lc_request('HEAD', $current, $guard['ips'][0] ?? '', $allowLoopback);
@@ -322,12 +323,14 @@ function lc_run_batch(): array
             continue;
         }
         $host = strtolower((string) parse_url($link['url'], PHP_URL_HOST));
-        if ($host !== '' && !lc_host_ready($host)) {
-            break;
+        if ($host !== '' && !lc_host_ready($host) && !lc_wait_for_host($host, $start + (int) $settings['budget'])) {
+            $index++;
+            continue;
         }
         $result = lc_check_url($link['url']);
         if ($result['class'] === 'retry' && $result['error'] === 'rate') {
-            break;
+            $index++;
+            continue;
         }
         $applied = lc_apply_result($link['keyword'], $result);
         if ($applied['status'] === 'broken' && lc_settings()['wayback']) {
@@ -348,6 +351,31 @@ function lc_run_batch(): array
     }
 
     return ['checked' => $checked, 'done' => $done, 'remaining' => max(0, $total - $index)];
+}
+
+function lc_wait_for_host(string $host, float $deadline): bool
+{
+    if ($host === '' || lc_host_ready($host)) {
+        return true;
+    }
+    $gap = (int) lc_settings()['host_gap'];
+    $last = (int) (lc_data()['hosts'][$host] ?? 0);
+    $wait = ($last + $gap) - lc_now();
+    if ($wait <= 0) {
+        return true;
+    }
+    if ($wait > $gap) {
+        $wait = $gap;
+    }
+    if (microtime(true) + $wait > $deadline) {
+        return false;
+    }
+    usleep((int) ($wait * 1000000));
+    if (isset($GLOBALS['lc_now']) && is_int($GLOBALS['lc_now'])) {
+        $GLOBALS['lc_now'] += $wait;
+    }
+
+    return lc_host_ready($host);
 }
 
 function lc_run_is_due(): bool
