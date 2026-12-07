@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 function aic_contrast_ratio(string $foreground, string $background): float
 {
     $l1 = aic_relative_luminance($foreground);
@@ -35,7 +37,6 @@ function aic_hex_to_rgb(string $hex): array
     return [hexdec(substr($hex, 0, 2)), hexdec(substr($hex, 2, 2)), hexdec(substr($hex, 4, 2))];
 }
 
-declare(strict_types=1);
 
 define('LC_TESTING', true);
 
