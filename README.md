@@ -21,10 +21,10 @@ Shared hosting often has no cron that can run PHP. Three ways are included:
    Then call this address until the JSON says `"done": true`:
 
    ```text
-   https://uppsall-sjogren.se/s/?lc=cron&token=replace-this-with-a-long-random-string
+   https://example.com/s/yourls-loader.php?lc=cron&token=replace-this-with-a-long-random-string
    ```
 
-   Use the host of your own `YOURLS_SITE`. An external scheduler such as a cron service can request it weekly. One request checks one batch and stays under a short time limit, so the scheduler should repeat while `done` is false. You can also send `Authorization: Bearer` instead of the query token.
+   Use the host of your own `YOURLS_SITE`, and keep `yourls-loader.php`. A front page in redirect mode sends `/?…` away before PHP runs. One request checks one batch. Repeat while `done` is false. You can also send `Authorization: Bearer` instead of the query token.
 
 2. **Command line**, on a machine that has the YOURLS files:
 
@@ -58,10 +58,12 @@ Email and webhook are empty by default. After a full run, only links whose failu
 
 `list_link_checks` and `get_link_status` are read-only. `run_link_check` and `ignore_link_check` change records and are not destructive. `update_link_target` and `accept_link_redirect` replace the destination and need approval.
 
+Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. See [Upgrade and uninstall](../../README.md#upgrade-and-uninstall).
+
 ## Svenska
 
 Länkkontroll granskar målet för varje kort länk i små omgångar. Standard är en gång i veckan. En länk blir trasig först efter två fel i rad. Svar 403 och 429 visas som ”kunde inte kontrolleras”, inte som trasiga.
 
-One.com har ingen pålitlig cron. Sätt `YOURLS_LINK_CHECK_TOKEN` i `user/config.php` och låt en extern tjänst anropa `https://uppsall-sjogren.se/s/?lc=cron&token=…` tills svaret har `"done": true`. Byt ut adressen mot din egen `YOURLS_SITE`. Kommandot `php user/plugins/link-checker/bin/check.php /sökväg/till/yourls` fungerar på en dator som har filerna. Adminsidor fortsätter en påbörjad omgång.
+Sätt `YOURLS_LINK_CHECK_TOKEN` i `user/config.php` och låt en extern tjänst anropa `https://example.com/s/yourls-loader.php?lc=cron&token=…`. Byt ut adressen mot din egen `YOURLS_SITE` och behåll `yourls-loader.php`. Upprepa medan `done` är false. Kommandot `php user/plugins/link-checker/bin/check.php /sökväg/till/yourls` fungerar på en dator som har filerna. Adminsidor fortsätter en påbörjad omgång.
 
 Vanlig omdirigering är kvar. En sida för trasiga länkar och en sida för okända nyckelord slås på var för sig. E-post och webhook är av tills du fyller i dem, och samma fel skickas inte om varje gång om du inte ber om det.

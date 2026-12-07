@@ -79,7 +79,7 @@ function lc_t(string $key, ?string $lang = null): string
             'unchecked' => 'Not checked',
             'token' => 'Scheduler token',
             'token_set' => 'A scheduler token is set.',
-            'token_help' => 'Call /?lc=cron&token=… until the response says the run is done. The token is shown only when you set it.',
+            'token_help' => 'Call https://example.com/s/yourls-loader.php?lc=cron&token=… and repeat while done is false. Use your own YOURLS_SITE. The token is shown only when you set it.',
         ],
         'sv' => [
             'title' => 'Länkkontroll',
@@ -135,7 +135,7 @@ function lc_t(string $key, ?string $lang = null): string
             'unchecked' => 'Inte kontrollerad',
             'token' => 'Token för schemaläggning',
             'token_set' => 'En token för schemaläggning är satt.',
-            'token_help' => 'Anropa /?lc=cron&token=… tills svaret säger att körningen är klar. Token visas bara när du sätter den.',
+            'token_help' => 'Anropa https://example.com/s/yourls-loader.php?lc=cron&token=… och upprepa medan done är false. Byt ut adressen mot din egen YOURLS_SITE. Token visas bara när du sätter den.',
         ],
     ];
 
