@@ -6,6 +6,10 @@ The usual redirect stays in place. A page for known-broken links, and a page for
 
 License: MIT.
 
+## Install
+
+Clone this repository into `user/plugins/yourls-link-checker` and activate **Link check**.
+
 ## Schedule
 
 The default interval is 7 days. Change “Days between full checks” on the Link check admin page.
@@ -58,7 +62,32 @@ Email and webhook are empty by default. After a full run, only links whose failu
 
 `list_link_checks` and `get_link_status` are read-only. `run_link_check` and `ignore_link_check` change records and are not destructive. `update_link_target` and `accept_link_redirect` replace the destination and need approval.
 
-Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. See [Upgrade and uninstall](../../README.md#upgrade-and-uninstall).
+Requires YOURLS 1.10.5 or newer and PHP 8.1 or newer. To upgrade, replace this folder. Settings stay in the database. Deactivating does not delete them. 
+
+
+## Upgrade and uninstall
+
+Replace this directory, or pull the latest commit, to upgrade. When this plugin needs a library, `vendor/` is already included. Settings stay in the YOURLS database. Deactivating or deleting the plugin does not delete those settings. If password sign-in was turned off, put `define('YOURLS_PASSKEY_PASSWORD_LOGIN', true);` in `user/config.php` before removing [Passkeys](https://github.com/joakimus74/yourls-passkeys), or deactivate that plugin and the password form returns.
+
+## Security
+
+The checker accepts only `http` and `https`, refuses addresses with embedded passwords, and refuses loopback, link-local, and private addresses. It checks again after DNS and on every redirect. The scheduler secret is compared with `hash_equals` or `password_verify` and is rate limited. Call `YOURLS_SITE/yourls-loader.php?lc=cron&token=…` and repeat while `done` is false. Do not put a live token in a public issue.
+
+Report a vulnerability privately to the maintainer of the install. Do not open a public issue that includes a working exploit, a live token, or a recovery code. See [SECURITY.md](SECURITY.md).
+
+## Accessibility
+
+Pages this plugin renders aim at WCAG 2.2 AAA for contrast, target size, and keyboard use, and at least AA elsewhere. Text, buttons, and links it colours are at least 7:1. Focus is a 3px outline. Action controls are at least 44px on the short side. Errors are exposed as alerts. This is not a certificate for unmodified YOURLS admin screens.
+
+## Other plugins
+
+- [AI Connector](https://github.com/joakimus74/yourls-ai-connector)
+- [QR Styles](https://github.com/joakimus74/yourls-qr-styles)
+- [Affiliate Switch](https://github.com/joakimus74/yourls-affiliate-switch)
+- [Front Page & Themes](https://github.com/joakimus74/yourls-front-themes)
+- [Passkeys](https://github.com/joakimus74/yourls-passkeys)
+- [External sign-in](https://github.com/joakimus74/yourls-oidc-login)
+- [Hide Version](https://github.com/joakimus74/yourls-hide-version)
 
 ## Svenska
 
