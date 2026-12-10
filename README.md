@@ -1,5 +1,7 @@
 # Link check for YOURLS
 
+[![Listed in Awesome YOURLS!](https://img.shields.io/badge/Awesome-YOURLS-C5A3BE)](https://github.com/YOURLS/awesome-yourls/)
+
 Check the target of every short link, in small batches, and keep a record of what happened. A link is marked broken only after two consecutive failures. A site that answers 403 or 429 is reported as “could not verify”, not as broken.
 
 The usual redirect stays in place. A page for known-broken links, and a page for keywords that do not exist, are off until you turn them on.
