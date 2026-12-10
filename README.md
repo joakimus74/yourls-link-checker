@@ -98,3 +98,9 @@ Länkkontroll granskar målet för varje kort länk i små omgångar. Standard �
 Sätt `YOURLS_LINK_CHECK_TOKEN` i `user/config.php` och låt en extern tjänst anropa `https://example.com/s/yourls-loader.php?lc=cron&token=…`. Byt ut adressen mot din egen `YOURLS_SITE` och behåll `yourls-loader.php`. Upprepa medan `done` är false. Kommandot `php user/plugins/link-checker/bin/check.php /sökväg/till/yourls` fungerar på en dator som har filerna. Adminsidor fortsätter en påbörjad omgång.
 
 Vanlig omdirigering är kvar. En sida för trasiga länkar och en sida för okända nyckelord slås på var för sig. E-post och webhook är av tills du fyller i dem, och samma fel skickas inte om varje gång om du inte ber om det.
+
+## How AI was used
+
+This plugin was built with heavy AI assistance, using Cursor cloud agents between November and December 2026. The exact model version for each change was not recorded. I (Joakim Uppsäll-Sjögren) decided what it should do, wrote the requirements, including the accessibility goals, and tested it on my own live YOURLS install. Most of the code, tests and documentation were written by the AI agents, which is why the commits are by `Cursor Agent`. Every change was checked against the automated tests before it was published.
+
+If you find a bug or a security issue, please open an issue.
